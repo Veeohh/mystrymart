@@ -516,14 +516,14 @@ function renderPayouts(){
 }
 // What each artist is still owed for month m: unpaid wholesale boxes received that month + unpaid consignment sales.
 function melioRows(m){const by={};
-  const add=(id,name,v)=>{if(!(v>0))return;const a=byId(id)||{};(by[id]=by[id]||{id,name:a.name||name||id,email:a.email||'',amt:0}).amt+=v;};
+  const add=(id,name,v)=>{if(!(v>0))return;const a=byId(id)||{};(by[id]=by[id]||{id,name:a.name||name||id,email:a.email||'',handle:a.handle?(String(a.handle).startsWith('@')?'':'@')+a.handle:'',amt:0}).amt+=v;};
   ORDERS.filter(o=>o.status==='received'&&o.deal==='Wholesale'&&monthOf(o.received)===m&&!o.paid).forEach(o=>add(o.artist,o.artistName,(o.qty||QTY)*(o.price||0)));
   ARTISTS.filter(a=>a.deal==='Consignment').forEach(a=>{const p=PAYOUTS.find(x=>x.month===m&&x.artist===a.id);if(p&&!p.paid)add(a.id,a.name,(p.sold||0)*a.price);});
   return Object.values(by).map(r=>({...r,amt:Math.round(r.amt*100)/100})).sort((x,y)=>x.name.localeCompare(y.name));}
 const csvCell=v=>{v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
 $('pCsv').onclick=()=>{const m=$('pMonth').value||monthOf(Date.now()),rows=melioRows(m);if(!rows.length){toast('Nothing left to pay this month.',true);return;}
   const d=new Date(),due=String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'/'+d.getFullYear();
-  const lines=[['Business name','Invoice #','Invoice date','Due date','Email','Bill amount'],...rows.map(r=>['','','',due,r.email,r.amt.toFixed(2)])].map(l=>l.map(csvCell).join(','));
+  const lines=[['Business name','Invoice #','Invoice date','Due date','Email','Bill amount'],...rows.map(r=>[r.handle,'','',due,r.email,r.amt.toFixed(2)])].map(l=>l.map(csvCell).join(','));
   const blob=new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=u;a.download=`melio-payouts-${m}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
   const miss=rows.filter(r=>!r.email).length;toast(miss?`CSV downloaded. ${miss} artist${miss>1?'s have':' has'} no email: add it in Melio.`:`CSV downloaded: ${rows.length} artists, ${money(rows.reduce((s,r)=>s+r.amt,0))}.`,!!miss);};
