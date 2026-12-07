@@ -280,7 +280,7 @@ textarea{width:100%;font:inherit;font-size:15px;padding:9px 12px;border-radius:1
   <section data-view="payouts" hidden>
     <h1>Payouts</h1>
     <p class="lede">What each artist is owed for the month. Wholesale artists are owed for boxes you marked received. Consignment artists are owed for the pieces that sold, which you enter from the card reader's sales report.</p>
-    <div class="tools" style="max-width:360px"><label for="pMonth" style="align-self:center;margin:0;white-space:nowrap">Month</label><input id="pMonth" type="month"></div>
+    <div class="tools" style="max-width:560px"><label for="pMonth" style="align-self:center;margin:0;white-space:nowrap">Month</label><input id="pMonth" type="month"><select id="pEv" style="width:auto" aria-label="Payout period"><option value="">Monthly</option><option value="2026-13">Red Dot Miami 2026</option></select></div>
     <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
       <div class="stat"><small>Owed this month</small><b id="pOwed">$0</b></div>
       <div class="stat"><small>Paid</small><b id="pPaid">$0</b></div>
@@ -500,15 +500,15 @@ wv.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)r
 
 /* ---------- payouts ---------- */
 const monthOf=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
-$('pMonth').value=monthOf(Date.now());
+$('pMonth').value=monthOf(Date.now());const EVENTS={'2026-13':{slug:'red-dot-miami-2026',prices:{'erinkatearcher':10,'msstudioworks':10,'amber-lauder':10,'erhoffman':10,'robotbananacatdesigns':10,'just-abdullah':10,'jennywalker':10,'tanner-bosma-citysscapes':10,'artistcorrine':10,'floraahu':10,'fishleeart':10,'glamorousvibes':10,'ethanminsker':15,'tinybs':20,'c1mah-keychains':30,'wingedtrumpet':15,'sarah-field-sonnenberg':32.5}}};const EV=m=>EVENTS[m];const pPer=()=>$('pEv').value||$('pMonth').value||monthOf(Date.now());const pPrice=(a,m)=>EV(m)?EV(m).prices[a.id]:a.price;
 function renderPayouts(){
-  const m=$('pMonth').value||monthOf(Date.now());let owed=0,paid=0;
+  const m=pPer();let owed=0,paid=0;
   const wh=ORDERS.filter(o=>o.status==='received'&&o.deal==='Wholesale'&&monthOf(o.received)===m).sort((a,b)=>a.received-b.received);
   $('pWh').innerHTML=wh.length?`<div class="tw"><table class="paytable"><thead><tr><th>Artist</th><th>Received</th><th class="n">Pieces</th><th class="n">Price</th><th class="n">Owed</th><th>Paid</th></tr></thead><tbody>${wh.map(o=>{const v=(o.qty||QTY)*(o.price||0);owed+=v;if(o.paid)paid+=v;
     return `<tr><td>${esc(o.artistName)}${(byId(o.artist)||{}).handle?`<br><small style="color:var(--mute)">${esc((byId(o.artist)||{}).handle)}</small>`:''}</td><td>${fmtD(o.received)}</td><td class="n">${o.qty||QTY}</td><td class="n">${money(o.price)}</td><td class="n"><b>${money(v)}</b></td><td><label class="chk"><input type="checkbox" data-opaid="${esc(o.id)}" ${o.paid?'checked':''}>${o.paid?'<span class="paid">Paid '+fmtD(o.paidAt)+'</span>':'Mark paid'}</label></td></tr>`;}).join('')}</tbody></table></div>`:'<p class="empty">No wholesale boxes received this month.</p>';
-  const co=ARTISTS.filter(a=>a.deal==='Consignment'&&(a.active!==false||PAYOUTS.some(p=>p.month===m&&p.artist===a.id))).sort((a,b)=>a.name.localeCompare(b.name));
-  $('pCo').innerHTML=co.length?`<div class="tw"><table class="paytable"><thead><tr><th>Artist</th><th class="n">Sold</th><th class="n">Price</th><th class="n">Owed</th><th>Paid</th></tr></thead><tbody>${co.map(a=>{const p=PAYOUTS.find(x=>x.month===m&&x.artist===a.id)||{};const v=(p.sold||0)*a.price;owed+=v;if(p.paid)paid+=v;
-    return `<tr><td>${esc(a.name)}${a.handle?`<br><small style="color:var(--mute)">${esc(a.handle)}</small>`:''}</td><td class="n"><input type="number" min="0" step="1" inputmode="numeric" value="${p.sold||0}" data-sold="${esc(a.id)}" aria-label="Pieces sold by ${esc(a.name)}"></td><td class="n">${money(a.price)}</td><td class="n"><b>${money(v)}</b></td><td><label class="chk"><input type="checkbox" data-cpaid="${esc(a.id)}" ${p.paid?'checked':''} ${v?'':'disabled'}>${p.paid?'<span class="paid">Paid</span>':'Mark paid'}</label></td></tr>`;}).join('')}</tbody></table></div>`:'<p class="empty">No consignment artists.</p>';
+  const co=ARTISTS.filter(a=>EV(m)?EV(m).prices[a.id]!=null:a.deal==='Consignment'&&(a.active!==false||PAYOUTS.some(p=>p.month===m&&p.artist===a.id))).sort((a,b)=>a.name.localeCompare(b.name));
+  $('pCo').innerHTML=co.length?`<div class="tw"><table class="paytable"><thead><tr><th>Artist</th><th class="n">Sold</th><th class="n">Price</th><th class="n">Owed</th><th>Paid</th></tr></thead><tbody>${co.map(a=>{const p=PAYOUTS.find(x=>x.month===m&&x.artist===a.id)||{};const v=(p.sold||0)*pPrice(a,m);owed+=v;if(p.paid)paid+=v;
+    return `<tr><td>${esc(a.name)}${a.handle?`<br><small style="color:var(--mute)">${esc(a.handle)}</small>`:''}</td><td class="n"><input type="number" min="0" step="1" inputmode="numeric" value="${p.sold||0}" data-sold="${esc(a.id)}" aria-label="Pieces sold by ${esc(a.name)}"></td><td class="n">${money(pPrice(a,m))}</td><td class="n"><b>${money(v)}</b></td><td><label class="chk"><input type="checkbox" data-cpaid="${esc(a.id)}" ${p.paid?'checked':''} ${v?'':'disabled'}>${p.paid?'<span class="paid">Paid</span>':'Mark paid'}</label></td></tr>`;}).join('')}</tbody></table></div>`:'<p class="empty">No consignment artists.</p>';
   $('pOwed').textContent=money(owed);$('pPaid').textContent=money(paid);$('pLeft').textContent=money(owed-paid);
   const rows=melioRows(m),tot=rows.reduce((s,r)=>s+r.amt,0),noEm=rows.filter(r=>!r.email).length;
   $('pMel').innerHTML=rows.length?`<b>${rows.length}</b> artist${rows.length>1?'s':''} · <b>${money(tot)}</b> still to pay${noEm?` · <span style="color:var(--cold)">${noEm} missing an email</span>`:''}`:'Nothing left to pay this month.';
@@ -518,21 +518,21 @@ function renderPayouts(){
 const FEE={zoexiao:1.5,toniprincessa:1.5};function melioRows(m){const by={};
   const add=(id,name,v)=>{if(!(v>0))return;const a=byId(id)||{};(by[id]=by[id]||{id,name:a.name||name||id,email:a.email||'',handle:a.handle?(String(a.handle).startsWith('@')?'':'@')+a.handle:'',amt:0}).amt+=v;};
   ORDERS.filter(o=>o.status==='received'&&o.deal==='Wholesale'&&monthOf(o.received)===m&&!o.paid).forEach(o=>add(o.artist,o.artistName,(o.qty||QTY)*(o.price||0)));
-  ARTISTS.filter(a=>a.deal==='Consignment').forEach(a=>{const p=PAYOUTS.find(x=>x.month===m&&x.artist===a.id);if(p&&!p.paid)add(a.id,a.name,(p.sold||0)*a.price);});
+  ARTISTS.filter(a=>EV(m)?EV(m).prices[a.id]!=null:a.deal==='Consignment').forEach(a=>{const p=PAYOUTS.find(x=>x.month===m&&x.artist===a.id);if(p&&!p.paid)add(a.id,a.name,(p.sold||0)*pPrice(a,m));});
   return Object.values(by).map(r=>{const fee=FEE[r.id]!=null?FEE[r.id]:1;return {...r,gross:Math.round(r.amt*100)/100,fee,amt:Math.max(0,Math.round((r.amt-fee)*100)/100)};}).filter(r=>r.amt>0).sort((x,y)=>x.name.localeCompare(y.name));}
 const csvCell=v=>{v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-$('pCsv').onclick=()=>{const m=$('pMonth').value||monthOf(Date.now()),rows=melioRows(m);if(!rows.length){toast('Nothing left to pay this month.',true);return;}
+$('pCsv').onclick=()=>{const m=pPer(),rows=melioRows(m);if(!rows.length){toast('Nothing left to pay this month.',true);return;}
   const d=new Date(),due=String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'/'+d.getFullYear();
   const lines=[['Business name','Invoice #','Invoice date','Due date','Email','Bill amount'],...rows.map(r=>[r.handle.replace(/_/g,''),'','',due,r.email,r.amt.toFixed(2)])].map(l=>l.map(csvCell).join(','));
   const blob=new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=u;a.download=`melio-payouts-${m}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+  a.href=u;a.download=`melio-payouts-${EV(m)?EV(m).slug:m}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
   const miss=rows.filter(r=>!r.email).length;toast(miss?`CSV downloaded. ${miss} artist${miss>1?'s have':' has'} no email: add it in Melio.`:`CSV downloaded: ${rows.length} artists, ${money(rows.reduce((s,r)=>s+r.amt,0))}.`,!!miss);};
-$('pMonth').addEventListener('change',renderPayouts);
+$('pMonth').addEventListener('change',renderPayouts);$('pEv').addEventListener('change',()=>{$('pMonth').disabled=!!$('pEv').value;renderPayouts();});
 const pv=document.querySelector('[data-view="payouts"]');
 pv.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.opaid)act('order-paid',{orderId:t.dataset.opaid,paid:t.checked},t.checked?'Marked paid.':'Marked unpaid.');
-  if(t.dataset.cpaid)act('payout',{month:$('pMonth').value,artistId:t.dataset.cpaid,paid:t.checked},t.checked?'Marked paid.':'Marked unpaid.');
-  if(t.dataset.sold)act('payout',{month:$('pMonth').value,artistId:t.dataset.sold,sold:parseInt(t.value,10)||0},'Saved.');});
+  if(t.dataset.cpaid)act('payout',{month:pPer(),artistId:t.dataset.cpaid,paid:t.checked},t.checked?'Marked paid.':'Marked unpaid.');
+  if(t.dataset.sold)act('payout',{month:pPer(),artistId:t.dataset.sold,sold:parseInt(t.value,10)||0},'Saved.');});
 
 /* ---------- agreements ---------- */
 const agrOf=id=>AGR.find(g=>g.artist===id);
