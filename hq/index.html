@@ -523,7 +523,7 @@ const FEE={zoexiao:1.5,toniprincessa:1.5};function melioRows(m){const by={};
 const csvCell=v=>{v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
 $('pCsv').onclick=()=>{const m=$('pMonth').value||monthOf(Date.now()),rows=melioRows(m);if(!rows.length){toast('Nothing left to pay this month.',true);return;}
   const d=new Date(),due=String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'/'+d.getFullYear();
-  const lines=[['Business name','Invoice #','Invoice date','Due date','Email','Bill amount'],...rows.map(r=>[r.handle,'','',due,r.email,r.amt.toFixed(2)])].map(l=>l.map(csvCell).join(','));
+  const lines=[['Business name','Invoice #','Invoice date','Due date','Email','Bill amount'],...rows.map(r=>[r.handle.replace(/_/g,''),'','',due,r.email,r.amt.toFixed(2)])].map(l=>l.map(csvCell).join(','));
   const blob=new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=u;a.download=`melio-payouts-${m}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
   const miss=rows.filter(r=>!r.email).length;toast(miss?`CSV downloaded. ${miss} artist${miss>1?'s have':' has'} no email: add it in Melio.`:`CSV downloaded: ${rows.length} artists, ${money(rows.reduce((s,r)=>s+r.amt,0))}.`,!!miss);};
