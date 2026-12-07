@@ -290,7 +290,7 @@ textarea{width:100%;font:inherit;font-size:15px;padding:9px 12px;border-radius:1
     <div class="bay"><div class="bay-h"><h2>Consignment</h2><p>Pieces sold × their price. Type the number sold; it saves when you leave the box.</p></div><div id="pCo"></div></div>
     <div class="card mel">
       <h3>Export for Melio</h3>
-      <p>One row per artist with what they’re still owed this month (wholesale + consignment, not yet marked paid). Due date is today, the email is the artist’s portal email. Amounts already have the transaction fee taken off: $1.50 for Zoe and Toni (paid by check), $0.50 for everyone else. Import the file in Melio, then mark them paid here.</p>
+      <p>One row per artist with what they’re still owed this month (wholesale + consignment, not yet marked paid). Due date is today, the email is the artist’s portal email. Amounts already have the transaction fee taken off: $1.50 for Zoe and Toni (paid by check), $1.00 for everyone else. Import the file in Melio, then mark them paid here.</p>
       <div id="pMel" class="melsum"></div>
       <button class="btn" type="button" id="pCsv">Download CSV for Melio</button>
     </div>
@@ -519,7 +519,7 @@ const FEE={zoexiao:1.5,toniprincessa:1.5};function melioRows(m){const by={};
   const add=(id,name,v)=>{if(!(v>0))return;const a=byId(id)||{};(by[id]=by[id]||{id,name:a.name||name||id,email:a.email||'',handle:a.handle?(String(a.handle).startsWith('@')?'':'@')+a.handle:'',amt:0}).amt+=v;};
   ORDERS.filter(o=>o.status==='received'&&o.deal==='Wholesale'&&monthOf(o.received)===m&&!o.paid).forEach(o=>add(o.artist,o.artistName,(o.qty||QTY)*(o.price||0)));
   ARTISTS.filter(a=>a.deal==='Consignment').forEach(a=>{const p=PAYOUTS.find(x=>x.month===m&&x.artist===a.id);if(p&&!p.paid)add(a.id,a.name,(p.sold||0)*a.price);});
-  return Object.values(by).map(r=>{const fee=FEE[r.id]!=null?FEE[r.id]:0.5;return {...r,gross:Math.round(r.amt*100)/100,fee,amt:Math.max(0,Math.round((r.amt-fee)*100)/100)};}).filter(r=>r.amt>0).sort((x,y)=>x.name.localeCompare(y.name));}
+  return Object.values(by).map(r=>{const fee=FEE[r.id]!=null?FEE[r.id]:1;return {...r,gross:Math.round(r.amt*100)/100,fee,amt:Math.max(0,Math.round((r.amt-fee)*100)/100)};}).filter(r=>r.amt>0).sort((x,y)=>x.name.localeCompare(y.name));}
 const csvCell=v=>{v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
 $('pCsv').onclick=()=>{const m=$('pMonth').value||monthOf(Date.now()),rows=melioRows(m);if(!rows.length){toast('Nothing left to pay this month.',true);return;}
   const d=new Date(),due=String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'/'+d.getFullYear();
