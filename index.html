@@ -1302,7 +1302,7 @@ body.on-shop .site-footer{display:none}
 </footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="sheet" id="sheet"></div></div>
-<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Artwork photo"><img id="viewerImg" alt=""><button aria-label="Close photo">×</button></div>
+<script src="/.netlify/functions/portal-api?a=pub-artists-js"></script><div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Artwork photo"><img id="viewerImg" alt=""><button aria-label="Close photo">×</button></div>
 
 <script>
 /* ======================================================
@@ -3880,7 +3880,7 @@ function renderPress(){
 /* Router */
 const PAGE_IDS=["shop","locations","apply","artists","press","about","faq","contact","artist"];
 
-/* ---------- Artists: one list from the machine slots + MORE_ARTISTS ----------
+Object.entries(window.MM_EXTRA_ARTISTS||{}).forEach(([k,v])=>{if(!MORE_ARTISTS[k])MORE_ARTISTS[k]=v;});/* ---------- Artists: one list from the machine slots + MORE_ARTISTS ----------
    Every artist is reached by their QR address, e.g. mystrymart.com/flora */
 const PATH=decodeURIComponent(location.pathname).replace(/\/+$/,"").replace(/^\//,"").toLowerCase();
 const slugOf=a=>(a.profile||"").replace(/\/+$/,"").split("/").pop().toLowerCase();
