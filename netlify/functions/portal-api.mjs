@@ -329,10 +329,10 @@ async function clickCounts() {
 const publicArtist = (a) => ({ id: a.id, name: a.name, studio: a.studio || "", handle: a.handle || "", price: a.price, deal: a.deal, photo: a.photo || "", works: a.works || [] });
 
 async function hqPayload() {
-  const [as, os, als, clicks, pays, subs, agrs] = await Promise.all([artists(), orders(), listJ("alert/"), clickCounts(), listJ("payout/"), listJ("sub/"), listJ("agr/")]);
+  const [as, os, als, clicks, pays, subs, agrs, apps] = await Promise.all([artists(), orders(), listJ("alert/"), clickCounts(), listJ("payout/"), listJ("sub/"), listJ("agr/"), listJ("app/")]);
   for (const a of as) { a.clicks = clicks[a.id] || 0; (a.aliases || []).forEach((s) => (a.clicks += clicks[s] || 0)); delete a._key; }
   os.forEach((o) => delete o._key);
-  return { artists: as, orders: os, alerts: als.sort((x, y) => y.t - x.t).slice(0, 300).map(({ _key, ...r }) => r), payouts: pays.map(({ _key, ...r }) => r), subs: subs.sort((x, y) => y.t - x.t).slice(0, 300).map(({ _key, ...r }) => r), agreements: agrs.map(({ _key, ...r }) => r), qty: QTY };
+  return { artists: as, orders: os, alerts: als.sort((x, y) => y.t - x.t).slice(0, 300).map(({ _key, ...r }) => r), payouts: pays.map(({ _key, ...r }) => r), subs: subs.sort((x, y) => y.t - x.t).slice(0, 300).map(({ _key, ...r }) => r), agreements: agrs.map(({ _key, ...r }) => r), apps: apps.sort((x, y) => y.t - x.t).map(({ _key, ...r }) => r), qty: QTY };
 }
 async function portalPayload(s) {
   const a = s.artist;
@@ -395,7 +395,7 @@ async function handleApply(req, b) {
     <p style="font-size:13px;color:#777;margin-top:16px">Confirmed: lives and makes art in Florida · work is 100% original · read the guidelines and the $50 repackaging fee. Application ${id}.</p></div>`;
   const text = [`New Florida artist application`, `Name: ${f.name}`, `Artist/studio: ${f.studio}`, `Email: ${f.email}`, `Phone: ${f.phone}`, `City: ${f.city}`, `Instagram: ${f.ig}`, `Website: ${f.site}`, `Submitting: ${f.kind}`, `Size: ${f.size}`, `Wants to receive: $${f.price.replace(/^\$/, "")} per piece`, `Materials & packaging: ${f.materials}`, "", ...APP_Q.map(([k, q]) => `${q}\n${bio[k]}`)].join("\n");
   const sent = await sendRaw({ to: [env("TEAM_EMAIL") || "info@mystrymart.com"], reply_to: f.email, subject: `New Florida application: ${f.name} (${f.ig})`, html, text, attachments });
-  await setJ(`app/${id}`, { id, t: now(), ...f, bio, photos: attachments.length, emailed: sent });
+  await setJ(`app/${id}`, { id, t: now(), ...f, bio, photos: attachments.length, emailed: sent, status: "new" }); for (const [i, p] of attachments.entries()) await setJ(`appimg/${id}/${i}`, { d: p.content });
   if (!sent) return fail("Sorry, your application didn't go through. Please try again in a few minutes, or email info@mystrymart.com.", 502);
   await sendMail(f.email, "We got your Mystry Mart application", [`Hi ${f.name.split(" ")[0]},`, "Thanks for applying to Mystry Mart! Our open call for Florida artists has no deadline. We're building our roster ahead of our upcoming Miami locations, and we'll reach out if there's a spot for your work.", "In the meantime, follow @mystrymart on Instagram to keep up with new machines and open calls."], { label: "Visit mystrymart.com", href: site() });
   return json({ ok: true });
@@ -590,7 +590,7 @@ export default async (req) => {
 
   // ---- team ----
   if (s.role !== "team") return fail("Not allowed", 403);
-  if (a === "hq") return json(await hqPayload());
+  if (a === "hq") return json(await hqPayload()); if (a === "app-img") { const img = await getJ(`appimg/${safeId(url.searchParams.get("id"))}/${Math.max(0, Math.min(5, parseInt(url.searchParams.get("n"), 10) || 0))}`); if (!img) return fail("Not found", 404); return new Response(Buffer.from(img.d, "base64"), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=86400" } }); }
   if (req.method !== "POST") return fail("Not allowed", 405);
 
   if (a === "artist-save") {
@@ -705,7 +705,7 @@ export default async (req) => {
     if (art) await addAlert(art, ok ? "work-ok" : "work-no", null, { title: rec.title, note: rec.note, subId: rec.id });
     return json(await hqPayload());
   }
-  if (a === "agr-del") {
+  if (a === "app-decide") { const r = await getJ(`app/${safeId(b.id)}`); if (!r) return fail("Application not found.", 404); r.status = ["accepted", "declined"].includes(b.status) ? b.status : "new"; r.decidedAt = now(); r.decidedBy = s.email; await setJ(`app/${r.id}`, r); return json(await hqPayload()); } if (a === "agr-del") {
     const id = safeId(b.id);
     if (!(await getJ(`agr/${id}`))) return fail("No agreement on file for this artist.", 404);
     await del(`agrpdf/${id}`); await del(`agr/${id}`);
