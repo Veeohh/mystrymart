@@ -64,7 +64,7 @@ async function sendMail(to, subject, lines, button, opts = {}) {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: env("MAIL_FROM") || "Mystry Mart <orders@mystrymart.com>", to: [to], subject, html, text, reply_to: opts.replyTo || env("TEAM_EMAIL") || "info@mystrymart.com" }),
+      body: JSON.stringify({ from: env("MAIL_FROM") || "Mystry Mart <orders@mystrymart.com>", to: [to], subject, html, text, reply_to: opts.replyTo || env("TEAM_EMAIL") || "info@mystrymart.com", ...(opts.attachments ? { attachments: opts.attachments } : {}) }),
     });
     return r.ok;
   } catch { return false; }
@@ -332,7 +332,7 @@ async function hqPayload() {
   const [as, os, als, clicks, pays, subs, agrs, apps] = await Promise.all([artists(), orders(), listJ("alert/"), clickCounts(), listJ("payout/"), listJ("sub/"), listJ("agr/"), listJ("app/")]);
   for (const a of as) { a.clicks = clicks[a.id] || 0; (a.aliases || []).forEach((s) => (a.clicks += clicks[s] || 0)); delete a._key; }
   os.forEach((o) => delete o._key);
-  return { artists: as, orders: os, alerts: als.sort((x, y) => y.t - x.t).slice(0, 300).map(({ _key, ...r }) => r), payouts: pays.map(({ _key, ...r }) => r), subs: subs.sort((x, y) => y.t - x.t).slice(0, 300).map(({ _key, ...r }) => r), agreements: agrs.map(({ _key, ...r }) => r), apps: apps.sort((x, y) => y.t - x.t).map(({ _key, ...r }) => r), qty: QTY };
+  return { artists: as, orders: os, alerts: als.sort((x, y) => y.t - x.t).slice(0, 300).map(({ _key, ...r }) => r), payouts: pays.map(({ _key, ...r }) => r), subs: subs.sort((x, y) => y.t - x.t).slice(0, 300).map(({ _key, ...r }) => r), agreements: agrs.map(({ _key, ...r }) => r), apps: apps.sort((x, y) => y.t - x.t).map(({ _key, ...r }) => r), contract: await getJ("contract/meta"), qty: QTY };
 }
 async function portalPayload(s) {
   const a = s.artist;
@@ -469,13 +469,13 @@ async function handleAgreementUpload(req, url) {
   return json(await hqPayload());
 }
 
-/* ---------------- handler ---------------- */
+async function handleContractUpload(req, url) { if (req.headers.get("x-mm") !== "1") return fail("Bad request", 400); const s = await session(req); if (!s) return fail("Not logged in", 401); if (s.role !== "team") return fail("Not allowed", 403); const ab = await req.arrayBuffer(); if (ab.byteLength > AGR_MAX) return fail("That PDF is over 5.5 MB. Compress it and try again."); const head = Buffer.from(ab.slice(0, 5)).toString("latin1"); if (ab.byteLength < 200 || head !== "%PDF-") return fail("That file isn't a PDF."); const name = (String(url.searchParams.get("name") || "").replace(/[^\w .,()&'-]+/g, "").trim().slice(0, 120) || "Mystry Mart artist agreement").replace(/(\.pdf)?$/i, ".pdf"); await store().set("contract/pdf", ab); await setJ("contract/meta", { name, size: ab.byteLength, t: now(), by: s.email }); return json(await hqPayload()); } /* ---------------- handler ---------------- */
 export default async (req) => {
   const url = new URL(req.url);
   const a = url.searchParams.get("a") || "";
   let b = {};
   if (a === "inbound" && req.method === "POST") return handleInbound(req);
-  if (a === "agr-upload" && req.method === "POST") return handleAgreementUpload(req, url);
+  if (a === "agr-upload" && req.method === "POST") return handleAgreementUpload(req, url); if (a === "contract-upload" && req.method === "POST") return handleContractUpload(req, url);
   if (req.method === "POST") {
     if (req.headers.get("x-mm") !== "1") return fail("Bad request", 400); // blocks cross-site form posts
     try { b = await req.json(); } catch { b = {}; }
@@ -590,7 +590,7 @@ export default async (req) => {
 
   // ---- team ----
   if (s.role !== "team") return fail("Not allowed", 403);
-  if (a === "hq") return json(await hqPayload()); if (a === "app-img") { const img = await getJ(`appimg/${safeId(url.searchParams.get("id"))}/${Math.max(0, Math.min(5, parseInt(url.searchParams.get("n"), 10) || 0))}`); if (!img) return fail("Not found", 404); return new Response(Buffer.from(img.d, "base64"), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=86400" } }); }
+  if (a === "hq") return json(await hqPayload()); if (a === "contract-file") { const buf = await store().get("contract/pdf", { type: "arrayBuffer" }); if (!buf) return fail("No contract uploaded yet.", 404); return new Response(buf, { headers: { "Content-Type": "application/pdf", "Content-Disposition": "inline; filename=\"contract.pdf\"", "Cache-Control": "private, no-store" } }); } if (a === "app-img") { const img = await getJ(`appimg/${safeId(url.searchParams.get("id"))}/${Math.max(0, Math.min(5, parseInt(url.searchParams.get("n"), 10) || 0))}`); if (!img) return fail("Not found", 404); return new Response(Buffer.from(img.d, "base64"), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=86400" } }); }
   if (req.method !== "POST") return fail("Not allowed", 405);
 
   if (a === "artist-save") {
@@ -705,7 +705,7 @@ export default async (req) => {
     if (art) await addAlert(art, ok ? "work-ok" : "work-no", null, { title: rec.title, note: rec.note, subId: rec.id });
     return json(await hqPayload());
   }
-  if (a === "app-decide") { const r = await getJ(`app/${safeId(b.id)}`); if (!r) return fail("Application not found.", 404); r.status = ["accepted", "declined"].includes(b.status) ? b.status : "new"; r.decidedAt = now(); r.decidedBy = s.email; await setJ(`app/${r.id}`, r); return json(await hqPayload()); } if (a === "agr-del") {
+  if (a === "app-decide") { const r = await getJ(`app/${safeId(b.id)}`); if (!r) return fail("Application not found.", 404); const st = ["accepted", "declined"].includes(b.status) ? b.status : "new"; const note = String(b.note || "").trim().slice(0, 1500); const first = String(r.name || "").split(" ")[0] || "there"; if (st !== "new" && b.notify) { let ok = false; if (st === "accepted") { const m = await getJ("contract/meta"); const buf = m ? await store().get("contract/pdf", { type: "arrayBuffer" }) : null; if (!buf) return fail("Upload your blank artist contract at the top of this tab first, so it can be attached."); ok = await sendMail(r.email, "Welcome to Mystry Mart! Your artist agreement", [`Hi ${first},`, "Great news: we loved your application and would be thrilled to have you join the Mystry Mart family!", "Your artist agreement is attached. Please read it over, sign it, and reply to this email with the signed copy.", ...(note ? [note] : []), "Once we have it back, we'll be in touch about next steps for getting your work into our machines.", "Welcome aboard,", "Victoria, Gene & the Mystry Mart team"], null, { attachments: [{ filename: m.name, content: Buffer.from(buf).toString("base64") }] }); } else { ok = await sendMail(r.email, "Thank you for applying to Mystry Mart", [`Hi ${first},`, "Thank you so much for applying to Mystry Mart and for sharing your work with us. We truly enjoyed getting to know your art.", "We receive far more applications than we have spots in our machines, and we aren't able to offer you a spot right now. This isn't a reflection of your talent, and it's not a forever no.", ...(note ? [note] : []), "Our open call stays open and our roster changes often, so we'd love for you to apply again as your work grows. Keep an eye on our Instagram, @mystrymart, for more upcoming opportunities, or sign up for our newsletter at mystrymart.com so you're the first to hear about them.", "With gratitude,", "Victoria, Gene & the Mystry Mart team"]); } if (!ok) return fail("The email couldn't be sent. Nothing was changed, so please try again."); r.emailedAt = now(); } r.status = st; r.decidedAt = now(); r.decidedBy = s.email; r.note = note; await setJ(`app/${r.id}`, r); return json(await hqPayload()); } if (a === "agr-del") {
     const id = safeId(b.id);
     if (!(await getJ(`agr/${id}`))) return fail("No agreement on file for this artist.", 404);
     await del(`agrpdf/${id}`); await del(`agr/${id}`);
