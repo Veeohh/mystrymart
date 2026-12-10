@@ -3735,7 +3735,7 @@ async function stepPay(){ try{ window.mmPx&&window.mmPx("checkout"); }catch(e){}
   sheet.querySelector("[data-close]").onclick=()=>closeModal(true);
   try{
     const r=await fetch(API+"/checkout",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({code:it.code,artist:it.artist.studio,name:order.name,email:order.email,delivery:order.delivery,surprise:order.surprise,size:order.surprise?"":sizeOf(it.artist).replace("×","x").replace(" inches"," in")})});
+      body:JSON.stringify({code:it.code,artist:it.artist.studio,name:order.name,email:order.email,delivery:order.delivery,surprise:order.surprise,ads:(function(){try{return localStorage.getItem("mm-ads")==="yes";}catch(e){return false;}})(),fbp:(document.cookie.match(/(?:^|; )_fbp=([^;]*)/)||[])[1]||"",fbc:(document.cookie.match(/(?:^|; )_fbc=([^;]*)/)||[])[1]||"",size:order.surprise?"":sizeOf(it.artist).replace("×","x").replace(" inches"," in")})});
     if(!r.ok) throw new Error("Checkout server returned "+r.status);
     const {clientSecret}=await r.json();
     await loadStripe();
@@ -3759,7 +3759,7 @@ async function checkReturn(){
   const id=new URLSearchParams(location.search).get("session_id"); if(!id) return;
   history.replaceState(null,"",location.pathname+"#shop");
   let d={};
-  try{ d=await (await fetch(API+"/session-status?session_id="+encodeURIComponent(id))).json(); }catch(e){} if(d.status==="complete"){ try{ window.mmPx&&window.mmPx("purchase",d); }catch(e){} }
+  try{ d=await (await fetch(API+"/session-status?session_id="+encodeURIComponent(id))).json(); }catch(e){} if(d.status==="complete"){ try{ window.mmPx&&window.mmPx("purchase",Object.assign({sid:id},d)); }catch(e){} try{ fetch(API+"/portal-api?a=capi-purchase",{method:"POST",headers:{"Content-Type":"application/json","x-mm":"1"},body:JSON.stringify({session_id:id}),keepalive:true}).catch(()=>{}); }catch(e){} }
   const bagIt=d.surprise?null:ITEMS.find(i=>i.code===d.bag&&i.artist);
   lastFocus=document.activeElement; state.mode="profile"; sheet.classList.remove("wide");
   sheet.innerHTML= d.status==="complete"
@@ -4134,7 +4134,7 @@ console.log("You opened the console, so you're my kind of curious.\n"+
   window.mmPx=function(kind,d){
     if(!ID)return;var k=String(kind||""),a=null;
     if(k==="checkout")a=["track","InitiateCheckout",{value:25,currency:"USD"}];
-    else if(k==="purchase")a=["track","Purchase",{value:25,currency:"USD",content_ids:[(d&&d.bag)||"bag"],content_type:"product"}];
+    else if(k==="purchase")a=["track","Purchase",{value:25,currency:"USD",content_ids:[(d&&d.bag)||"bag"],content_type:"product"},{eventID:(d&&d.sid)||""}];
     else if(k.indexOf("artist: ")===0)a=["track","ViewContent",{content_name:k.slice(8),content_type:"product"}];
     if(!a)return;if(on)fbq.apply(null,a);else if(st()==="")q.push(a);
   };
