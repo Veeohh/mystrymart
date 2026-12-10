@@ -1298,7 +1298,7 @@ body.on-shop .site-footer{display:none}
 <footer class="site-footer">
   <img data-img="logo" alt="Mystry Mart" class="foot-logo">
   <nav aria-label="Footer"><a href="#shop">Shop</a><a href="#apply" class="foot-apply">Apply</a><a href="#locations">Locations</a><a href="#artists">Artists</a><a href="#press">Press</a><a href="#about">About</a><a href="#contact">Contact</a><a href="#faq">FAQ</a></nav>
-  <p class="foot-links"><a href="https://www.instagram.com/mystrymart/" target="_blank" rel="noopener">@mystrymart on Instagram</a></p>
+  <p class="foot-links"><a href="https://www.instagram.com/mystrymart/" target="_blank" rel="noopener">@mystrymart on Instagram</a> · <a href="/privacy">Privacy</a></p>
 </footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="sheet" id="sheet"></div></div>
@@ -3725,7 +3725,7 @@ function shareNote(it){
   const h=it&&it.artist&&it.artist.handle;
   return `<div class="share-note"><b>When your art arrives, show it off!</b> Post a photo and tag ${h?`<a href="https://www.instagram.com/${esc(h)}/" target="_blank" rel="noopener">@${esc(h)}</a>`:"the artist"} and <a href="https://www.instagram.com/mystrymart/" target="_blank" rel="noopener">@mystrymart</a> for a chance to be featured on our page.</div>`;
 }
-async function stepPay(){
+async function stepPay(){ try{ window.mmPx&&window.mmPx("checkout"); }catch(e){}
   const it=order.item;
   sheet.classList.add("wide");
   sheet.innerHTML=`<button class="close" aria-label="Cancel checkout and put the bag back" data-close>×</button>
@@ -3759,7 +3759,7 @@ async function checkReturn(){
   const id=new URLSearchParams(location.search).get("session_id"); if(!id) return;
   history.replaceState(null,"",location.pathname+"#shop");
   let d={};
-  try{ d=await (await fetch(API+"/session-status?session_id="+encodeURIComponent(id))).json(); }catch(e){}
+  try{ d=await (await fetch(API+"/session-status?session_id="+encodeURIComponent(id))).json(); }catch(e){} if(d.status==="complete"){ try{ window.mmPx&&window.mmPx("purchase",d); }catch(e){} }
   const bagIt=d.surprise?null:ITEMS.find(i=>i.code===d.bag&&i.artist);
   lastFocus=document.activeElement; state.mode="profile"; sheet.classList.remove("wide");
   sheet.innerHTML= d.status==="complete"
@@ -4035,7 +4035,7 @@ const MM_VIEWS=(()=>{
     let unique=false; const today=new Date().toISOString().slice(0,10);
     try{ if(localStorage.getItem("mm-seen")!==today){ localStorage.setItem("mm-seen",today); unique=true; } }catch(e){}
     const src=first?source():"Internal"; first=false;
-    try{ fetch(API+"/views",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({page,src,unique}),keepalive:true}).catch(()=>{}); }catch(e){}
+    try{ fetch(API+"/views",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({page,src,unique}),keepalive:true}).catch(()=>{}); }catch(e){} try{ window.mmPx&&window.mmPx(page); }catch(e){}
   };
 })();
 document.querySelectorAll("form[data-form]").forEach(form=>{
@@ -4119,6 +4119,38 @@ console.log("You opened the console, so you're my kind of curious.\n"+
 "👻 Psst, Casper team: thanks for the scavenger hunt.\n"+
 "I guess the next move is to hire me. 😉");
 }catch(e){}})();
+</script>
+<script>
+/* Meta Pixel. Loads only after a visitor presses OK on the cookie notice. The Pixel ID is set in HQ > Site stats. */
+(function(){
+  var ID=String(window.MM_PIXEL||"").replace(/[^0-9]/g,""),K="mm-ads",q=[],on=false;
+  function st(){try{return localStorage.getItem(K)||"";}catch(e){return "";}}
+  function set(v){try{localStorage.setItem(K,v);}catch(e){}}
+  function go(){
+    if(on||!ID)return;on=true;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+    fbq("init",ID);fbq("track","PageView");q.forEach(function(a){fbq.apply(null,a);});q=[];
+  }
+  window.mmPx=function(kind,d){
+    if(!ID)return;var k=String(kind||""),a=null;
+    if(k==="checkout")a=["track","InitiateCheckout",{value:25,currency:"USD"}];
+    else if(k==="purchase")a=["track","Purchase",{value:25,currency:"USD",content_ids:[(d&&d.bag)||"bag"],content_type:"product"}];
+    else if(k.indexOf("artist: ")===0)a=["track","ViewContent",{content_name:k.slice(8),content_type:"product"}];
+    if(!a)return;if(on)fbq.apply(null,a);else if(st()==="")q.push(a);
+  };
+  window.mmCookies=function(){try{localStorage.removeItem(K);}catch(e){}location.reload();};
+  if(!ID)return;
+  if(navigator.globalPrivacyControl===true&&!st())set("no");
+  if(st()==="yes"){go();return;}
+  if(st()==="no")return;
+  var bar=document.createElement("div");
+  bar.setAttribute("role","region");bar.setAttribute("aria-label","Cookie notice");
+  bar.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:600px;margin:0 auto;background:#141418;color:#F3F0F4;border:3px solid #000;border-radius:16px;box-shadow:6px 6px 0 #E06C96;padding:14px 16px;font:14px/1.45 Archivo,Arial,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap";
+  var btn="font:800 14px Archivo,Arial,sans-serif;border:3px solid #000;border-radius:10px;padding:9px 16px;cursor:pointer;";
+  bar.innerHTML='<span style="flex:1;min-width:220px">We use cookies to see how people find Mystry Mart and to show our artists in Instagram ads. <a href="/privacy" style="color:#D9F53B">Privacy</a></span><button type="button" data-ck="yes" style="'+btn+'background:#D9F53B;color:#141418">OK</button><button type="button" data-ck="no" style="'+btn+'background:#2A2930;color:#F3F0F4">No thanks</button>';
+  bar.addEventListener("click",function(e){var t=e.target.closest("[data-ck]");if(!t)return;var v=t.getAttribute("data-ck");set(v);bar.remove();if(v==="yes")go();else q=[];});
+  document.body.appendChild(bar);
+})();
 </script>
 </body>
 </html>
