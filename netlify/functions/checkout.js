@@ -37,7 +37,7 @@ exports.handler = async (event) => {
       }],
       customer_email: email || undefined,
       // metadata is only visible to you in Stripe, so you always know which bag to send
-      metadata: { bag: code, artist: String(artist).slice(0, 200), name: String(name).slice(0, 200), surprise: surprise ? "yes" : "no" },
+      metadata: { bag: code, artist: String(artist).slice(0, 200), name: String(name).slice(0, 200), surprise: surprise ? "yes" : "no" }, payment_intent_data: { description: `Bag ${code} · ${String(artist).slice(0, 80)}${surprise ? " (surprise)" : ""}`, metadata: { bag: code, artist: String(artist).slice(0, 200), name: String(name).slice(0, 200), surprise: surprise ? "yes" : "no" } },
       // Every order ships, so Stripe always asks for an address
       shipping_address_collection: { allowed_countries: ["US"] },
       return_url: `${origin}/?session_id={CHECKOUT_SESSION_ID}#shop`,
