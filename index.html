@@ -4060,6 +4060,13 @@ document.querySelectorAll("form[data-form]").forEach(form=>{
         const r=await fetch("/",{method:"POST",body,headers:files?undefined:{"Content-Type":"application/x-www-form-urlencoded"}});
         if(!r.ok) throw new Error(r.status);
       }
+      if(form.getAttribute("name")==="newsletter"&&LIVE){try{
+        const eid="nl_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+        const ads=(function(){try{return localStorage.getItem("mm-ads")==="yes";}catch(_){return false;}})();
+        const ck=n=>(document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)"))||[])[1]||"";
+        if(ads&&window.mmPx)window.mmPx("lead",{eid});
+        fetch("/.netlify/functions/portal-api?a=nl-signup",{method:"POST",headers:{"Content-Type":"application/json","x-mm":"1"},body:JSON.stringify({email,first_name:data.get("first_name")||"",city:data.get("city")||"",role:data.get("role")||"",interests:data.getAll("interests"),eid,ads,fbp:ck("_fbp"),fbc:ck("_fbc")}),keepalive:true}).catch(()=>{});
+      }catch(_){}}
       const doneText=esc(form.dataset.doneText||"Thanks! We got it.").replace("{email}",esc(email));
       form.parentNode.innerHTML=`<div class="form-done" tabindex="-1">
         <h3>${esc(form.dataset.doneTitle||"Sent!")}</h3>
@@ -4135,6 +4142,7 @@ console.log("You opened the console, so you're my kind of curious.\n"+
     if(!ID)return;var k=String(kind||""),a=null;
     if(k==="checkout")a=["track","InitiateCheckout",{value:25,currency:"USD"}];
     else if(k==="purchase")a=["track","Purchase",{value:25,currency:"USD",content_ids:[(d&&d.bag)||"bag"],content_type:"product"},{eventID:(d&&d.sid)||""}];
+    else if(k==="lead")a=["track","Lead",{content_name:"newsletter"},{eventID:(d&&d.eid)||""}];
     else if(k.indexOf("artist: ")===0)a=["track","ViewContent",{content_name:k.slice(8),content_type:"product"}];
     if(!a)return;if(on)fbq.apply(null,a);else if(st()==="")q.push(a);
   };
