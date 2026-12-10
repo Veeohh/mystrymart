@@ -3738,14 +3738,28 @@ async function stepPay(){ try{ window.mmPx&&window.mmPx("checkout"); }catch(e){}
     const r=await fetch(API+"/checkout",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({code:it.code,artist:it.artist.studio,name:order.name,email:order.email,delivery:order.delivery,surprise:order.surprise,ads:(function(){try{return localStorage.getItem("mm-ads")==="yes";}catch(e){return false;}})(),fbp:(document.cookie.match(/(?:^|; )_fbp=([^;]*)/)||[])[1]||"",fbc:(document.cookie.match(/(?:^|; )_fbc=([^;]*)/)||[])[1]||"",size:order.surprise?"":sizeOf(it.artist).replace("×","x").replace(" inches"," in")})});
     if(!r.ok) throw new Error("Checkout server returned "+r.status);
-    const {clientSecret}=await r.json();
+    const cj=await r.json(), clientSecret=cj.clientSecret;
+    if(!clientSecret) throw new Error("No checkout session");
     await loadStripe();
-    const stripe=window.Stripe(STRIPE_PK);
+    const wantLive=String(clientSecret).indexOf("cs_live_")===0;
+    const pk=[cj.publishableKey,STRIPE_PK].find(k=>k&&String(k).indexOf(wantLive?"pk_live_":"pk_test_")===0)||cj.publishableKey||STRIPE_PK;
+    const stripe=window.Stripe(pk);
     checkout=await stripe.initEmbeddedCheckout({fetchClientSecret:async()=>clientSecret});
     $("#stripeMount").innerHTML=""; checkout.mount("#stripeMount");
   }catch(err){
     console.warn(err);
     $("#stripeMount").style.minHeight="0";
+    if(LIVE){
+      $("#stripeMount").innerHTML=`<div role="alert">
+        <h3 class="thanks-title">Checkout didn&rsquo;t load</h3>
+        <p class="muted">Nothing was charged and your bag is still saved. This usually happens when an ad or content blocker stops our payment partner, Stripe, from loading, or when the connection drops.</p>
+        <p class="muted">Turn off your blocker for mystrymart.com (or try another browser) and press Try again. Still stuck? Email <a href="mailto:info@mystrymart.com">info@mystrymart.com</a>.</p>
+        <div class="btn-row"><button class="btn" data-retry>Try again</button><button class="btn ghost" data-back>Put the bag back</button></div></div>`;
+      sheet.querySelector("[data-retry]").onclick=()=>{ stripeLoading=null; stepPay(); };
+      sheet.querySelector("[data-back]").onclick=()=>closeModal(true);
+      sheet.querySelector("[data-retry]").focus();
+      return;
+    }
     $("#stripeMount").innerHTML=`<p class="note">Preview: secure checkout switches on once this site is live with its Stripe connection, so nothing was charged. Here's the thank-you buyers see after paying:</p>
       <h3 class="thanks-title">Thank you for supporting emerging artists!</h3>
       <p class="muted">${order.surprise?"Your surprise package is on its way.":`Your bag from ${esc(it.artist.studio)} is on its way.`}</p>
