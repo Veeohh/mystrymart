@@ -12,6 +12,12 @@ exports.handler = async (event) => {
   let body;
   try { body = JSON.parse(event.body || "{}"); } catch { return { statusCode: 400, body: "Bad JSON" }; }
   const { code, artist = "", name = "", email = "", surprise = false } = body;
+  // Ad cookies: only when the buyer pressed OK on the site's cookie notice. Used for the Meta Conversions API.
+  const H = event.headers || {};
+  const tok = (v, n) => String(v || "").replace(/[^A-Za-z0-9._-]/g, "").slice(0, n);
+  const adMeta = body.ads === true
+    ? { ads: "yes", fbp: tok(body.fbp, 120), fbc: tok(body.fbc, 240), ua: String(H["user-agent"] || "").slice(0, 400), ip: String(H["x-nf-client-connection-ip"] || String(H["x-forwarded-for"] || "").split(",")[0] || "").trim().slice(0, 60) }
+    : { ads: "no" };
   // piece size shown on the receipt, e.g. "5 x 7 in" (only digits allowed, defaults to 5 x 7)
   const size = /^\d{1,2} x \d{1,2} in$/.test(String(body.size || "")) ? body.size : "5 x 7 in";
   if (!VALID_CODE.test(code)) return { statusCode: 400, body: "Unknown bag" };
@@ -37,7 +43,7 @@ exports.handler = async (event) => {
       }],
       customer_email: email || undefined,
       // metadata is only visible to you in Stripe, so you always know which bag to send
-      metadata: { bag: code, artist: String(artist).slice(0, 200), name: String(name).slice(0, 200), surprise: surprise ? "yes" : "no" }, payment_intent_data: { description: `Bag ${code} · ${String(artist).slice(0, 80)}${surprise ? " (surprise)" : ""}`, metadata: { bag: code, artist: String(artist).slice(0, 200), name: String(name).slice(0, 200), surprise: surprise ? "yes" : "no" } },
+      metadata: { bag: code, artist: String(artist).slice(0, 200), name: String(name).slice(0, 200), surprise: surprise ? "yes" : "no", ...adMeta }, payment_intent_data: { description: `Bag ${code} · ${String(artist).slice(0, 80)}${surprise ? " (surprise)" : ""}`, metadata: { bag: code, artist: String(artist).slice(0, 200), name: String(name).slice(0, 200), surprise: surprise ? "yes" : "no" } },
       // Every order ships, so Stripe always asks for an address
       shipping_address_collection: { allowed_countries: ["US"] },
       return_url: `${origin}/?session_id={CHECKOUT_SESSION_ID}#shop`,
