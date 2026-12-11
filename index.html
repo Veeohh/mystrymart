@@ -3824,7 +3824,7 @@ addEventListener("load",fit);
 addEventListener("resize",fit);
 /* ================= Site pages ================= */
 /* Photos are stored once here and reused wherever data-img="name" appears */
-const IMGS={bm:"images/locations/bm.webp", pha:"images/locations/pha.webp", hoy:"images/locations/hoy.webp", olly:"images/locations/olly.webp", coney:"images/locations/coney.webp", fleas:"images/locations/fleas.webp", expo:"images/locations/expo.webp", cave:"images/locations/cave.webp", reddot:"images/locations/reddot.webp", lizzy:"images/about/lizzy.webp", logo:document.querySelector(".logo-link img").src};
+const IMGS={bm:"images/locations/bm.webp", pha:"images/locations/pha.webp", hoy:"images/locations/hoy.webp", olly:"images/locations/olly.webp", coney:"images/locations/coney.webp", fleas:"images/locations/fleas.webp", expo:"images/locations/expo.webp", cave:"images/locations/cave.webp", reddot:"images/locations/reddot.webp", reddot26:"images/locations/reddot26.webp", lizzy:"images/about/lizzy.webp", logo:document.querySelector(".logo-link img").src};
 document.querySelectorAll("img[data-img]").forEach(i=>i.src=IMGS[i.dataset.img]);
 /* Locations: edit this list as machines move. status is optional
    (e.g. "Open now", "Summer 2026"); leave "" to hide the badge. */
@@ -3835,14 +3835,12 @@ const LOCATIONS=[
   {venue:"House of Yes", area:"Bushwick, Brooklyn", address:"2 Wyckoff Avenue, Brooklyn, NY 11237", painted:"", photo:"hoy", seed:8},
   {venue:"Olly Olly Market", area:"Chelsea, Manhattan", address:"601 West 26th Street, New York, NY 10001", painted:"@nyc_mango", photo:"olly", seed:12},
   /* Upcoming */
-  {venue:"Red Dot Miami 2026", area:"Miami Art Week", when:"December 2–6, 2026", photo:"", seed:27,
-   status:"Coming soon",
-   note:"We're heading back to Red Dot Miami during Miami Art Week. Come find the machine!"},
   {venue:"Mysterious location", area:"Coming in 2027", mystery:true, status:"Coming 2027",
    note:"Something new is on the way. Stay tuned."},
 ];
 /* Past installations, newest first */
 const PAST=[
+  {venue:"Red Dot Miami", area:"Miami Art Week", year:"2026", photo:"reddot26", seed:27},
   {venue:"Margarita Island", area:"Coney Island, Brooklyn", year:"Summer 2026", photo:"coney", seed:9},
   {venue:"Artists & Fleas", area:"Chelsea Market, Manhattan", year:"2026", photo:"fleas", seed:15},
   {venue:"Artexpo New York", area:"New York", year:"2026", photo:"expo", seed:18},
