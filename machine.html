@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Mystry Mart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Bungee&display=swap">
+<style>
+:root{--ink:#141418;--paper:#F3F0F4;--mute:#BDB7C4;--pink:#E06C96;--pinkd:#BE3F6B;--orange:#EC8F45;--gold:#EEA820;--lime:#D9F53B;--purple:#8F7BFF}
+*{box-sizing:border-box}html,body{margin:0;background:var(--ink);color:var(--paper);font-family:Archivo,Arial,sans-serif}
+a{color:var(--lime)}a:hover{color:#fff}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+.head{display:flex;align-items:center;gap:12px;padding:2px 2px 10px}
+.head img{width:74px;height:auto}
+.head h1{margin:0;font-family:Bungee,Arial,sans-serif;font-weight:400;font-size:21px;line-height:1.1}
+.head p{margin:3px 0 0;font-size:13px;color:var(--mute)}
+.glass{background:#221D33;border:3px solid #3A3350;border-radius:18px;padding:12px 8px 10px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 6px}
+.slot{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent}
+.slot:focus-visible .bag{outline:3px solid var(--lime);outline-offset:2px}
+.bag{position:relative;width:100%;aspect-ratio:3/4.4;border-radius:5px 5px 9px 9px;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:linear-gradient(160deg,#F9D3E4,#EDB7D6);box-shadow:inset 4px 0 0 rgba(255,255,255,.35),inset -4px 0 0 rgba(0,0,0,.06);transition:transform .15s}
+.slot:nth-child(even) .bag{background:linear-gradient(160deg,#E4D3FA,#C9B6F2)}
+.slot:active .bag{transform:scale(.96)}
+.bag:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 3px,rgba(190,63,107,.25) 3px 6px)}
+.av{position:absolute;top:11px;left:4px;width:22px;height:22px;border-radius:50%;object-fit:cover;border:1.5px solid #fff;background:var(--ink)}
+.ck{position:absolute;top:12px;right:4px;width:14px;height:14px;background:repeating-conic-gradient(var(--ink) 0% 25%,#fff 0% 50%) 0 0/4.6px 4.6px;border:1px solid #fff}
+.q{font-family:Bungee,Arial,sans-serif;font-size:clamp(28px,9vw,40px);line-height:1;color:var(--pinkd);margin-top:auto;margin-bottom:auto;padding-top:14px;text-shadow:2px 0 0 #fff,-2px 0 0 #fff,0 2px 0 #fff,0 -2px 0 #fff}
+.slot.empty{cursor:default}.slot.empty .bag{background:#2E2840;box-shadow:none}.slot.empty .bag:before,.slot.empty .q{opacity:.25}
+.lab{font-family:Bungee,Arial,sans-serif;font-size:11px;background:var(--paper);color:var(--ink);padding:1px 6px;border-radius:4px}
+.tip{margin:12px 0 0;text-align:center;font-size:13px;color:var(--mute)}
+.how{margin:22px 2px 0}
+.how h2{margin:0 0 10px;font-family:Bungee,Arial,sans-serif;font-weight:400;font-size:16px;color:var(--lime)}
+.how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.how li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.3}
+.how li.wide{grid-column:1/-1;background:#1C1923;border:2px solid #2E2A38;border-radius:12px;padding:10px}
+.n{flex-shrink:0;width:22px;height:22px;border-radius:50%;color:var(--ink);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.foot{margin:22px 0 0;text-align:center;font-size:13px}
+.msg{padding:60px 10px;text-align:center;color:var(--mute)}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;background:var(--paper);color:var(--ink);border-radius:22px 22px 0 0;max-height:88vh}
+dialog::backdrop{background:rgba(10,8,16,.6)}
+.sh{padding:18px 18px 24px;display:flex;flex-direction:column;gap:12px}
+.sh-top{display:flex;align-items:center;gap:12px}
+.sh-top img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--ink)}
+.sh-top h3{margin:0;font-family:Bungee,Arial,sans-serif;font-weight:400;font-size:20px;line-height:1.1}
+.sh-top p{margin:3px 0 0;font-size:13px;color:#5A5560}
+.x{all:unset;cursor:pointer;margin-left:auto;width:44px;height:44px;border-radius:50%;background:#E4E0E8;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.x:focus-visible{outline:3px solid var(--pinkd)}
+.bio{margin:0;font-size:14px;line-height:1.5;color:#3A3540;white-space:pre-line}
+.works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.works img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#E4E0E8}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns a{flex:1;min-width:140px;text-align:center;text-decoration:none;font-weight:800;font-size:14px;padding:13px 10px;border-radius:999px}
+.b1{background:var(--ink);color:var(--lime)}.b2{background:#fff;color:var(--ink);border:2px solid var(--ink);padding:11px 10px!important}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="head">
+    <img src="/images/mm-logo.webp" alt="Mystry Mart" width="74" height="53">
+    <div><h1 id="loc">Mystry Mart</h1><p>Tap a bag to meet the artist inside</p></div>
+  </div>
+  <div id="machine"><p class="msg">Loading the machine…</p></div>
+  <section class="how" aria-labelledby="howh">
+    <h2 id="howh">How to use Mystry Mart</h2>
+    <ol>
+      <li><span class="n" style="background:var(--pink)">1</span>Swipe or tap your card</li>
+      <li><span class="n" style="background:var(--orange)">2</span>Enter your selection on the machine</li>
+      <li><span class="n" style="background:var(--gold)">3</span>Wait for the drop</li>
+      <li><span class="n" style="background:var(--lime)">4</span>Open your mystery</li>
+      <li class="wide"><span class="n" style="background:var(--purple)">5</span><span id="tag">Share your art and tag the artist on your bag and <b>@mystrymart</b></span></li>
+    </ol>
+  </section>
+  <p class="foot"><a href="https://mystrymart.com">More art at mystrymart.com</a></p>
+</main>
+<dialog id="sheet" aria-labelledby="shn">
+  <div class="sh">
+    <div class="sh-top"><img id="shp" alt="" onerror="this.hidden=true"><div><h3 id="shn"></h3><p id="shh"></p></div>
+      <button class="x" type="button" id="shx" aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#141418" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+    <p class="bio" id="shb"></p>
+    <div class="works" id="shw"></div>
+    <div class="btns"><a class="b1" id="shpage" href="#">See their full page</a><a class="b2" id="shig" href="#" target="_blank" rel="noopener">Instagram</a></div>
+  </div>
+</dialog>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=(location.pathname.split('/')[2]||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
+let M=null;
+function logView(name){try{const d=new Date().toISOString().slice(0,10),k='mm-m-'+key;let u=1;try{u=localStorage.getItem(k)===d?0:1;localStorage.setItem(k,d);}catch(_){}
+  fetch('/.netlify/functions/views',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:'Machine: '+name,src:'Machine QR',unique:!!u}),keepalive:true}).catch(()=>{});}catch(_){}}
+function render(){
+  $('loc').textContent=M.name;document.title=M.name+' · Mystry Mart';
+  if(M.ig)$('tag').innerHTML='Share your art and tag the artist on your bag, <b>@mystrymart</b> and <b>@'+esc(M.ig)+'</b>';
+  const cells=M.slots.map((s,i)=>{const a=s.artist;
+    if(!a)return `<div class="slot empty" aria-hidden="true"><div class="bag"><span class="ck"></span><span class="q">?</span></div><span class="lab">${esc(s.label)}</span></div>`;
+    return `<button class="slot" type="button" data-i="${i}" aria-label="Selection ${esc(s.label)}: ${esc(a.name)}"><div class="bag">${a.photo?`<img class="av" src="${esc(a.photo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="ck"></span><span class="q" aria-hidden="true">?</span></div><span class="lab">${esc(s.label)}</span></button>`;}).join('');
+  $('machine').innerHTML=`<div class="glass"><div class="grid">${cells}</div></div>`;
+}
+function open(i){const s=M.slots[i],a=s&&s.artist;if(!a)return;
+  $('shp').src=a.photo||'';$('shp').hidden=!a.photo;$('shn').textContent=a.studio&&a.studio!==a.name?a.studio:a.name;
+  $('shh').textContent=[a.handle?'@'+a.handle:'',a.studio&&a.studio!==a.name?a.name:'','selection '+s.label].filter(Boolean).join(' · ');
+  $('shb').textContent=a.bio||'';$('shb').hidden=!a.bio;
+  $('shw').innerHTML=(a.work||[]).map((w,j)=>`<img src="${esc(w)}" alt="Work ${j+1} by ${esc(a.name)}" loading="lazy" onerror="this.remove()">`).join('');$('shw').hidden=!(a.work||[]).length;
+  $('shpage').href=a.profile;$('shig').href='https://instagram.com/'+encodeURIComponent(a.handle||'mystrymart');$('shig').hidden=!a.handle;
+  $('sheet').showModal();}
+$('machine').addEventListener('click',e=>{const b=e.target.closest('.slot[data-i]');if(b)open(+b.dataset.i);});
+$('shx').onclick=()=>$('sheet').close();
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').close();});
+if(!key){$('machine').innerHTML='<p class="msg">This machine page isn’t available.</p>';return;}
+fetch('/.netlify/functions/portal-api?a=machine&k='+encodeURIComponent(key)).then(r=>r.ok?r.json():Promise.reject()).then(j=>{M=j;render();logView(j.name);})
+  .catch(()=>{$('machine').innerHTML='<p class="msg">This machine page isn’t available. Scan the code on the machine again, or visit <a href="https://mystrymart.com">mystrymart.com</a>.</p>';});
+})();
+</script>
+</body>
+</html>

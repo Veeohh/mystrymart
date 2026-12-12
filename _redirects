@@ -1,3 +1,5 @@
 # Old QR code addresses (like /flora or /keemo-art) load the site,
 # which then opens that artist's page. Real files are never affected.
+# Machine pages: only reachable through each machine's QR code.
+/m/*  /machine.html  200
 /*    /index.html    200
