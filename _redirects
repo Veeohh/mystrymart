@@ -2,4 +2,7 @@
 # which then opens that artist's page. Real files are never affected.
 # Machine pages: only reachable through each machine's QR code.
 /m/*  /machine.html  200
+# Partnership decks kept as single files
+/mercerlabs   /mercerlabs.html   200
+/artechouse   /artechouse.html   200
 /*    /index.html    200
