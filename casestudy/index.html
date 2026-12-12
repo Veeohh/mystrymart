@@ -733,6 +733,59 @@ body.pop-open{overflow:hidden}
 @media (max-width:560px){.bo-2{grid-template-columns:1fr}.bo-mail ul{display:none}.bo-shot{width:100%;height:220px}.bo-body{padding:12px}}
 @keyframes gord{0%{top:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:calc(100% - 28px);opacity:0}}
 
+/* D2 what's next */
+.nx-demo{display:grid;grid-template-columns:330px minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:44px;align-items:start}
+.nx-phone{background:var(--ink);border-radius:44px;padding:13px;box-shadow:10px 10px 0 var(--berry)}
+.nx-scr{border-radius:32px;background:var(--ink-2);color:var(--text-light);padding:22px 16px 18px;min-height:560px;display:flex;flex-direction:column;gap:10px}
+.nx-cap{font-family:var(--lcdf);font-size:18px;letter-spacing:2px;color:var(--lcd)}
+.nx-venue{font-family:var(--display);font-weight:400;font-size:21px}
+.nx-sub{font-size:13px;color:var(--soft)}
+.nx-bags{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nx-bags button{all:unset;cursor:pointer;height:56px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 10px var(--body);color:var(--ink);transition:transform .15s var(--ease),box-shadow .15s}
+.nx-bags button b{font-family:var(--display);font-weight:400;font-size:15px}
+.nx-bags button:hover{transform:translateY(-2px)}
+.nx-bags button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--lime)}
+.nx-bags button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.nx-bags button.gone{opacity:.25}
+.nx-card{margin-top:auto;background:#26252E;border-radius:14px;padding:12px;display:grid;gap:8px;min-height:120px;align-content:start}
+.nx-card .who{display:flex;gap:10px;align-items:center}
+.nx-card .who i{width:44px;height:44px;border-radius:50%;flex-shrink:0}
+.nx-card .who b{display:block;font-size:15px}.nx-card .who small{color:var(--soft);font-size:12px}
+.nx-card p{font-size:12.5px;color:var(--soft);line-height:1.45}
+.nx-vend{all:unset;cursor:pointer;text-align:center;background:var(--lime);color:var(--ink);border:2px solid #0B0B0E;border-radius:999px;padding:10px;font:800 14px var(--body);box-shadow:3px 3px 0 #0B0B0E}
+.nx-vend:focus-visible{outline:3px solid var(--bubble);outline-offset:2px}
+.nx-log{display:grid;gap:4px;font-size:13px}
+.nx-log span{color:var(--lime);animation:rowin .4s var(--ease) both}
+.nx-flow{display:grid;gap:14px}
+.nx-step{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.55);border:3px solid var(--ink);border-radius:18px;padding:16px 18px;transition:background .3s,transform .3s var(--ease),box-shadow .3s}
+.nx-step>span{flex-shrink:0;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--lcd);font-family:var(--lcdf);font-size:24px}
+.nx-step h3{font-size:clamp(19px,2vw,23px)}
+.nx-step p{margin-top:4px;font-size:15.5px;line-height:1.5}
+.nx-step.on{background:var(--paper);transform:translateX(-4px);box-shadow:6px 6px 0 var(--ink)}
+.nx-status{font-size:14.5px;line-height:1.5}
+.nx-restock{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:48px;background:var(--ink);color:var(--text-light);border-radius:22px;padding:clamp(20px,3vw,32px)}
+.nx-restock h3{font-size:clamp(21px,2.4vw,28px);color:var(--lime)}
+.nx-restock p{margin-top:8px;color:var(--soft);line-height:1.55}
+.nx-restock ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;counter-reset:r}
+.nx-restock li{background:var(--ink-2);border:2px solid var(--ink-line);border-radius:14px;padding:12px;font-size:13px;color:var(--soft)}
+.nx-restock li b{display:block;font-family:var(--display);font-weight:400;font-size:17px;color:var(--text-light)}
+.nx-h3{margin-top:56px;font-size:clamp(24px,3vw,34px)}
+.nx-p{margin-top:10px;max-width:70ch;font-size:17px;line-height:1.55}
+.nx-hub{display:grid;grid-template-columns:minmax(0,1fr) 170px minmax(0,1fr);gap:18px;align-items:center;margin-top:24px}
+.nx-hub ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nx-in li{background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:10px 14px;font-weight:800;position:relative}
+.nx-in li small{display:block;font-weight:400;font-size:13px;color:#4A4654}
+.nx-out li{background:var(--ink);color:var(--text-light);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4}
+.nx-core{aspect-ratio:1;border-radius:50%;background:var(--lime);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;position:relative}
+.nx-core span{font-family:var(--display);font-size:34px;line-height:1}
+.nx-core small{font-size:11.5px;font-weight:700;margin-top:6px;line-height:1.3}
+.nx-core::before,.nx-core::after{content:"";position:absolute;top:50%;width:18px;height:4px;background:var(--ink)}
+.nx-core::before{right:100%;margin-right:3px}.nx-core::after{left:100%;margin-left:3px}
+.nx-priv{margin-top:18px;font-size:14.5px;line-height:1.5;max-width:80ch;color:#4A4654}
+@media (max-width:900px){.nx-demo{grid-template-columns:1fr}.nx-phone{max-width:340px;justify-self:center;width:100%;box-sizing:border-box}
+  .nx-hub{grid-template-columns:1fr}.nx-core{width:150px;justify-self:center}.nx-core::before,.nx-core::after{display:none}
+  .nx-restock{grid-template-columns:1fr}.nx-step.on{transform:none}}
+
 /* instagram */
 .ig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,4vw,56px);margin-top:44px;align-items:start}
 .ig-phone{background:var(--paper);border:5px solid var(--ink);border-radius:34px;padding:16px 12px;box-shadow:14px 14px 0 var(--violet);max-width:420px;width:100%;justify-self:center}
@@ -911,6 +964,7 @@ body.pop-open{overflow:hidden}
       <li><a href="#growth"><span>C2</span><em>Growth</em></a></li>
       <li><a href="#social"><span>C3</span><em>Feed</em></a></li>
       <li><a href="#impact"><span>D1</span><em>Impact</em></a></li>
+      <li><a href="#next"><span>D2</span><em>Next</em></a></li>
     </ul>
   </div>
 </nav>
@@ -1528,10 +1582,63 @@ body.pop-open{overflow:hidden}
   </div>
 </section>
 
-<!-- D2 skills -->
+<!-- D2 next -->
+<section class="band pink" id="next">
+  <div class="w">
+    <p class="slot"><b>D2</b> What&rsquo;s next</p>
+    <h2 class="h2">The machine goes online.</h2>
+    <p class="lede">Today the QR on each bag leads to one artist. Next, every machine gets its own page: scan the machine, browse the 20 artists inside it right now, pick the one you want and pay on your phone. The machine drops your bag.</p>
+
+    <div class="nx-demo">
+      <div class="nx-phone" aria-label="A machine page on a visitor’s phone">
+        <div class="nx-scr">
+          <span class="nx-cap">SCANNED THE MACHINE’S QR</span>
+          <b class="nx-venue">VENUE NAME</b>
+          <span class="nx-sub">Tap a bag to meet the artist inside</span>
+          <div class="nx-bags" id="nxBags" role="group" aria-label="The 20 bags in this machine"></div>
+          <div class="nx-card" id="nxCard" aria-live="polite"><p class="nx-sub" style="margin:0">Every bag shows who made it. Tap one.</p></div>
+        </div>
+      </div>
+      <div class="nx-flow">
+        <div class="nx-step" data-s="1"><span>1</span><div><h3>Scan the machine</h3><p>A QR on the machine opens a page for that machine only. It shows the 20 artists inside it today, bag by bag, matching the selection numbers on the glass.</p></div></div>
+        <div class="nx-step" data-s="2"><span>2</span><div><h3>Meet the artist, pick the bag</h3><p>Tap any bag to see the artist’s photo, story and work before choosing, instead of guessing through the glass.</p></div></div>
+        <div class="nx-step" data-s="3"><span>3</span><div><h3>Pay on your phone</h3><p>Checkout runs through Stripe, with Apple Pay and Google Pay. The page already knows which machine you scanned, so the order is tied to that machine and that slot.</p></div></div>
+        <div class="nx-step" data-s="4"><span>4</span><div><h3>The machine vends</h3><p>Once Stripe confirms the payment, our server sends a one-time, signed command to a small Raspberry Pi computer wired inside that machine. It turns the motor for your slot and the bag drops. If it doesn’t, the payment is refunded automatically.</p></div></div>
+        <p class="nx-status"><b>Machine pages:</b> built and rolling out. <b>Vending from the page:</b> in development.</p>
+      </div>
+    </div>
+
+    <div class="nx-restock">
+      <div><h3>Always up to date, with one photo</h3><p>Artists rotate between machines, so every page has to change after every restock. The team takes one photo of the machine and uploads it in HQ. HQ reads each bag’s QR code and printed name, matches them to the artists and updates that machine’s page in about a minute. The QR on the machine never changes.</p></div>
+      <ol><li><b>Restock</b>Load the bags</li><li><b>Snap</b>One photo in HQ</li><li><b>Live</b>The page updates</li></ol>
+    </div>
+
+    <h3 class="nx-h3">One picture of our audience</h3>
+    <p class="nx-p">Every place someone meets Mystry Mart feeds the same system, connected through secure API keys: Stripe for payments, and Meta’s Pixel and Conversions API for advertising. So the picture isn’t only machine sales. It also includes what people buy on our online store, who applies as an artist and who joins the newsletter.</p>
+    <div class="nx-hub">
+      <ul class="nx-in" aria-label="Where the data comes from">
+        <li>Machine sales<small>by location, slot and artist</small></li>
+        <li>Machine page visits<small>which bags people tap</small></li>
+        <li>Online store purchases<small>through Stripe</small></li>
+        <li>Artist applications<small>who wants to join</small></li>
+        <li>Newsletter signups<small>what people want to hear about</small></li>
+      </ul>
+      <div class="nx-core" aria-hidden="true"><span>HQ</span><small>Stripe · Meta Pixel · Conversions API</small></div>
+      <ul class="nx-out" aria-label="What it lets us do">
+        <li>Know which locations and artists perform best</li>
+        <li>Pay artists from real sales, automatically</li>
+        <li>Build Meta audiences from real buyers and fans, then find more people like them</li>
+        <li>Measure which ads turn into sales, online and at the machine</li>
+      </ul>
+    </div>
+    <p class="nx-priv">Only with permission: data is shared with Meta only after a visitor accepts cookies, email addresses are scrambled (hashed) before they leave our servers, and our own stats store no names or IP addresses.</p>
+  </div>
+</section>
+
+<!-- D3 skills -->
 <section class="band dots" id="how">
   <div class="w">
-    <p class="slot"><b>D2</b> How I work</p>
+    <p class="slot"><b>D3</b> How I work</p>
     <h2 class="h2">Strategy, operations and AI, in one seat.</h2>
     <p class="lede">Mystry Mart has two co-founders. Jacob Bell runs finance, machine maintenance and restocking. I lead strategy, brand, partnerships and the tools we run on. Here is what my side looks like in a strategy role.</p>
     <div class="skills">
@@ -1826,6 +1933,29 @@ render();
 const sb=$('#segBefore'),sa=$('#segAfter');
 sb.onclick=()=>{sb.setAttribute('aria-selected','true');sa.setAttribute('aria-selected','false');$('#opsBefore').hidden=false;$('#opsAfter').hidden=true;};
 sa.onclick=()=>{sa.setAttribute('aria-selected','true');sb.setAttribute('aria-selected','false');$('#opsBefore').hidden=true;$('#opsAfter').hidden=false;};
+})();
+
+/* ----- D2 machine page + vend demo ----- */
+(function(){
+const g=document.getElementById('nxBags'),card=document.getElementById('nxCard');if(!g)return;
+const cols=['#E06C96','#6B4BFF','#EEA820','#3DDC84','#9FB0FF','#EC8F45'];
+const steps=[...document.querySelectorAll('.nx-step')];
+const on=n=>steps.forEach(s=>s.classList.toggle('on',+s.dataset.s===n));
+const label=i=>'ABCD'[Math.floor(i/5)]+(i%5+1);
+let pick=-1,busy=false;const sold=new Set();
+for(let i=0;i<20;i++){const b=document.createElement('button');b.type='button';b.style.background=cols[(i*7)%6];b.innerHTML=`<b aria-hidden="true">?</b>${label(i)}`;b.setAttribute('aria-label','Bag '+label(i));b.setAttribute('aria-pressed','false');b.onclick=()=>choose(i);g.appendChild(b);}
+function choose(i){if(busy)return;pick=i;[...g.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));on(2);
+ if(sold.has(i)){card.innerHTML=`<p style="margin:0">Bag ${label(i)} was just sold. Pick another.</p>`;return;}
+ card.innerHTML=`<div class="who"><i style="background:${cols[(i*7)%6]}" aria-hidden="true"></i><div><b>ARTIST NAME</b><small>@artisthandle · bag ${label(i)}</small></div></div><p>Their story, their work and links to follow them, all on one screen.</p><button type="button" class="nx-vend" id="nxVend">Vend bag ${label(i)} · $xx</button>`;
+ document.getElementById('nxVend').onclick=vend;}
+function vend(){if(busy||pick<0)return;busy=true;const i=pick,l=label(i);const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const d=reduce?0:900;
+ const log=document.createElement('div');log.className='nx-log';log.setAttribute('role','status');card.innerHTML='';card.appendChild(log);
+ const add=t=>{const s=document.createElement('span');s.textContent=t;log.appendChild(s);};
+ on(3);add('Paid with Stripe (simulation)');
+ setTimeout(()=>{on(4);add('Signed command sent to this machine');},d);
+ setTimeout(()=>{add(`Motor turning in slot ${l}…`);},d*2);
+ setTimeout(()=>{add(`Bag ${l} dropped. Enjoy your art!`);sold.add(i);g.children[i].classList.add('gone');busy=false;},d*3);}
+on(1);
 })();
 
 /* ----- reviews ----- */
