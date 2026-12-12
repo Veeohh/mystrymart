@@ -334,9 +334,14 @@ form.addEventListener('submit',async e=>{
   document.getElementById('f_no').value=no.map(fmt).join('\n');
   document.getElementById('f_counts').value=yes.length+' yes / '+maybe.length+' maybe / '+no.length+' no / '+(A.length-yes.length-maybe.length-no.length)+' not decided';
   const fd=new FormData(form);
-  fd.set('picks_pdf',new File([makePDF().output('blob')],fname(),{type:'application/pdf'}));
+  const pdfDoc=makePDF();
+  fd.set('picks_pdf',new File([pdfDoc.output('blob')],fname(),{type:'application/pdf'}));
+  let hqSend=Promise.resolve();
+  try{const it=a=>({t:a.title,s:a.sub,h:a.handle,p:a.price?String(a.price):''});
+    hqSend=fetch('/.netlify/functions/portal-api?a=picks-submit',{method:'POST',headers:{'Content-Type':'application/json','x-mm':'1'},body:JSON.stringify({loc:document.getElementById('loc').value.trim(),who:document.getElementById('who').value.trim(),em:document.getElementById('em').value.trim(),notes:document.getElementById('notes').value.trim(),yes:yes.map(it),maybe:maybe.map(it),no:no.map(it),total:A.length,pdf:(pdfDoc.output('datauristring').split(',')[1]||'')})}).catch(()=>{});}catch(_){}
   try{
     const r=await fetch('/',{method:'POST',body:fd});
+    await hqSend;
     if(!r.ok)throw new Error(r.status);
     msg.className='msg ok';msg.textContent='Sent! Thank you. The Mystry Mart team has your picks.';
   }catch(err){msg.className='msg err';msg.textContent='Something went wrong sending. Please tap Download PDF and email it to info@mystrymart.com.';}
