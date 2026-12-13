@@ -2,6 +2,11 @@
 # which then opens that artist's page. Real files are never affected.
 # Machine pages: only reachable through each machine's QR code.
 /m/*  /machine.html  200
+# Partnership decks: always serve the current deck folder (old single-file copies stay unused)
+/rubell      /rubell/index.html      200!
+/wynwood     /wynwood/index.html     200!
+/superblue   /superblue/index.html   200!
+/pamm-3      /pamm/                  301!
 # Partnership decks kept as single files
 /mercerlabs   /mercerlabs.html   200
 /artechouse   /artechouse.html   200
