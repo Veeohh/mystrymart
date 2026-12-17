@@ -59,6 +59,7 @@ label small{font-weight:500;color:var(--mute)}
 input[type=text],input[type=email],select{display:block;width:100%;min-height:50px;font:inherit;font-size:16px;line-height:1.2;padding:12px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none;border-radius:12px}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 14px) 21px;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
 input:focus,select:focus{outline:3px solid var(--orange);outline-offset:2px}
+input::placeholder{color:#9A95A2;opacity:1}
 .at{position:relative}.at span{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--mute);pointer-events:none}.at input{padding-left:30px}
 .check{display:flex;gap:12px;align-items:flex-start;font-size:15px;font-weight:500;margin:0 0 12px;cursor:pointer;line-height:1.4}
 .check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--pink)}
@@ -131,8 +132,8 @@ footer a{color:var(--lime)}
       <div class="f"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="200" required></div>
       <div class="f"><label for="state">State</label><select id="state" name="state" autocomplete="address-level1" required><option value="">Choose your state</option></select></div>
       <div class="two">
-        <div class="f"><label for="ig">Your Instagram <small>optional</small></label><div class="at"><span>@</span><input type="text" id="ig" name="ig" maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div></div>
-        <div class="f"><label for="friend">Friend’s Instagram <small>optional</small></label><div class="at"><span>@</span><input type="text" id="friend" name="friend" maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div></div>
+        <div class="f"><label for="ig">Your Instagram</label><div class="at"><span>@</span><input type="text" id="ig" name="ig" placeholder="optional" maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div></div>
+        <div class="f"><label for="friend">Friend’s Instagram</label><div class="at"><span>@</span><input type="text" id="friend" name="friend" placeholder="optional" maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div></div>
       </div>
       <label class="check"><input type="checkbox" id="age"><span>I’m 18 or older and live in the US.</span></label>
       <label class="check"><input type="checkbox" id="rules"><span>I agree to the <a href="/giveaway/rules" target="_blank" rel="noopener">Official Rules</a> and I’m happy to hear from Mystry Mart.</span></label>
