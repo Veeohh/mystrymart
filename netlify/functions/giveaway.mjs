@@ -1,4 +1,4 @@
-// Holiday giveaway: $250 art supply gift card for the winner + $250 for a friend they choose.
+// Holiday giveaway: $250 Blick gift card for the winner + $250 for a friend they choose.
 // Public:  POST ?a=enter   (header x-mm: 1)  -> saves the entry, emails a confirm link + personal share link
 //          GET  ?a=confirm&t=TOKEN           -> confirms the email; credits the friend who shared, if any
 //          GET  ?a=me&c=CODE                -> entries for a share code (return visits)
@@ -103,14 +103,14 @@ const shell = (inner) => `<div style="background:#FFF8EF;padding:24px 12px"><div
 async function sendConfirm(rec, tok) {
   const link = `${SITE}/giveaway?confirm=${tok}`, share = shareUrl(rec.code);
   const html = shell(`<p style="font-size:22px;font-weight:800;margin:0 0 8px">Hi ${esc(rec.first)}, one tap and you’re in! 🎁</p>
-    <p style="font-size:16px;line-height:1.5;margin:0 0 18px">Confirm your email to lock in your entry for <b>$250 in art supplies for you + $250 for a friend</b>.</p>
+    <p style="font-size:16px;line-height:1.5;margin:0 0 18px">Confirm your email to lock in your entry for <b>a $250 Blick eGift card for you + one for a friend</b>.</p>
     <p style="margin:0 0 24px">${btn(link, "Confirm my entry", "#E06C96", "#ffffff")}</p>
     <div style="background:#141418;color:#ffffff;border-radius:14px;padding:16px 18px">
       <p style="margin:0 0 6px;font-weight:800;font-size:17px;color:#D9F53B">Want better odds? Share your link.</p>
       <p style="margin:0 0 10px;font-size:15px;line-height:1.5">Every friend who enters with your link (and confirms) gives you <b>+1 entry</b>, up to 100 extra.</p>
       <p style="margin:0;font-size:15px;word-break:break-all"><a href="${esc(share)}" style="color:#D9F53B;font-weight:800">${esc(share)}</a></p>
     </div>`);
-  const text = `Hi ${rec.first}, confirm your entry for $250 in art supplies for you + $250 for a friend:\n${link}\n\nWant better odds? Every friend who enters with your link and confirms gives you +1 entry:\n${share}\n\nNo purchase necessary. US residents 18+. Ends ${endText}. Official Rules: ${SITE}/giveaway/rules`;
+  const text = `Hi ${rec.first}, confirm your entry for a $250 Blick eGift card for you + one for a friend:\n${link}\n\nWant better odds? Every friend who enters with your link and confirms gives you +1 entry:\n${share}\n\nNo purchase necessary. US residents 18+. Ends ${endText}. Official Rules: ${SITE}/giveaway/rules`;
   return mail(rec.email, "Confirm your entry 🎁 $250 for you + $250 for a friend", html, text);
 }
 async function sendFriendJoined(owner, friendFirst) {
