@@ -11,9 +11,10 @@ export default async (req) => {
   const p = body.payload || {};
   const d = p.data || {};
   const form = p.form_name || d["form-name"] || "";
-  if (form !== "deck-unlocks" && form !== "deck-log") return new Response("ok");
+  // "deck-views" comes from the older New Museum private link (/p/nm-52yhshoq); it only fires on a successful open.
+  if (form !== "deck-unlocks" && form !== "deck-log" && form !== "deck-views") return new Response("ok");
   const deck = String(d.deck || "").trim().slice(0, 60);
-  const ev = String(d.event || "");
+  const ev = form === "deck-views" ? "Unlocked" : String(d.event || "");
   if (!deck || !slug(deck)) return new Response("ok");
   const store = getStore({ name: "portal", consistency: "strong" });
   const key = `deckstat/${slug(deck)}`;
